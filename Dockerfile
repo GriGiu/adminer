@@ -2,7 +2,7 @@ FROM debian:bookworm-slim
 
 LABEL maintainer="GriGiu <grillo.giuseppe@gmail.com>"
 
-ENV ADMINER_VERSION=5.4.2 \
+ENV ADMINER_VERSION=6.3.4 \
     MEMORY=256M \
     UPLOAD=2048M \
     DEBIAN_FRONTEND=noninteractive
