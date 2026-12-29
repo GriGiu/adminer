@@ -1,7 +1,7 @@
 services:
   adminer:
     build: .
-    image: grigiu/adminer:5.4.1
+    image: grigiu/adminer:6.3.4
     container_name: adminer
     ports:
       - "8080:80"
