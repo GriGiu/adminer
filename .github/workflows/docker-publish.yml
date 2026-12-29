@@ -10,11 +10,11 @@ on:
 #    - cron: '25 2 * * *'
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [ "master" ]
     # Publish semver tags as releases.
     tags: [ 'v*.*.*' ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "master" ]
 
 env:
   # Use docker.io for Docker Hub if empty
@@ -44,6 +44,12 @@ jobs:
           YY=$(date -u +%y)
           DDD=$(date -u +%j)
           echo "tag=${YY}.${DDD}.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Read Adminer version from Dockerfile
+        id: adminer
+        run: |
+          VERSION=$(grep -oP 'ADMINER_VERSION=\K[0-9]+(\.[0-9]+)+' Dockerfile)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
       # Install the cosign tool except on PR
       # https://github.com/sigstore/cosign-installer
@@ -78,7 +84,9 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=${{ steps.datetag.outputs.tag }}
-            
+            type=raw,value=${{ steps.adminer.outputs.version }},enable={{is_default_branch}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
       # Build and push Docker image with Buildx (don't push on PR)
       # https://github.com/docker/build-push-action
       - name: Build and push Docker image
